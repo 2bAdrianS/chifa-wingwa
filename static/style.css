@@ -1,0 +1,190 @@
+/* static/style.css */
+
+/* Variables de color según Prompt */
+:root {
+    --primary-color: #B22222;
+    /* Rojo Wing Wa */
+    --background-color: #f4f4f4;
+    /* Gris suave */
+    --white: #ffffff;
+    --text-color: #333333;
+    --highlight-color: #fff3cd;
+    /* Color para fila en edición */
+}
+
+body {
+    background-color: var(--background-color);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    /* Centrado Horizontal */
+    align-items: center;
+    /* Centrado Vertical */
+}
+
+.container {
+    background-color: var(--white);
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 900px;
+    /* Tarjeta centrada y contenida */
+    box-sizing: border-box;
+}
+
+/* Tipografía y Encabezados */
+h1,
+h2,
+h3 {
+    text-align: center;
+    color: var(--primary-color);
+    margin-top: 0;
+}
+
+h1 {
+    margin-bottom: 20px;
+}
+
+h2 {
+    margin-bottom: 15px;
+    font-size: 1.5rem;
+    color: #555;
+}
+
+/* Mensajes Flash */
+.flash-messages {
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.flash-messages .success {
+    color: #155724;
+    background-color: #d4edda;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+.flash-messages .error {
+    color: #721c24;
+    background-color: #f8d7da;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+/* Formularios "Smart" - Centrados y Estilizados */
+.smart-form {
+    background-color: #f9f9f9;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+    border: 1px solid #ddd;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+}
+
+.smart-form input,
+.smart-form select {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    flex: 1 1 120px;
+    /* Responsive flexible width */
+}
+
+/* Botones */
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    text-decoration: none;
+    color: white;
+    font-weight: bold;
+    display: inline-block;
+    background-color: var(--primary-color);
+    transition: background-color 0.3s;
+}
+
+.btn:hover {
+    background-color: #8b0000;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+}
+
+.btn-edit {
+    background-color: #ffc107;
+    color: black;
+    padding: 5px 10px;
+    font-size: 0.9rem;
+}
+
+.btn-delete {
+    background-color: var(--primary-color);
+    padding: 5px 10px;
+    font-size: 0.9rem;
+}
+
+/* Tablas */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th,
+td {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background-color: var(--primary-color);
+    color: var(--white);
+}
+
+/* Clase para resaltar la fila que se está editando (Requerimiento Crítico) */
+.fila-editando {
+    background-color: var(--highlight-color);
+    font-weight: bold;
+}
+
+tr:hover:not(.fila-editando) {
+    background-color: #f1f1f1;
+}
+
+/* Utilidades de Impresión */
+@media print {
+    body {
+        background-color: white;
+        align-items: flex-start;
+    }
+
+    .container {
+        box-shadow: none;
+        max-width: 100%;
+        padding: 0;
+    }
+
+    .no-print {
+        display: none;
+    }
+
+    th {
+        background-color: #ddd !important;
+        color: black !important;
+        -webkit-print-color-adjust: exact;
+    }
+}

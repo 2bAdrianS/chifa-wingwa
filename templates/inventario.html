@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Inventario - Chifa Wing Wa</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h1 style="margin: 0;">Gestión de Inventario</h1>
+            <div>
+                <a href="{{ url_for('welcome') }}" class="btn btn-secondary no-print">Inicio</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary no-print">Salir</a>
+            </div>
+        </div>
+
+        <!-- Mensajes Flash -->
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="{{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- FORMULARIO INTELIGENTE (AGREGAR / EDITAR) - TODO EN UNO (No Print) -->
+        <div class="no-print">
+            <form action="{{ url_for('inventario') }}" method="POST" class="smart-form">
+                <!-- Si hay un objeto 'edit_insumo', estamos en MODO EDICION -->
+                {% if edit_insumo %}
+                <input type="hidden" name="id_insumo" value="{{ edit_insumo.id_insumo }}">
+                <h3 style="width: 100%; color: #bb8800;">📝 Editando: {{ edit_insumo.nombre }}</h3>
+                {% else %}
+                <h3 style="width: 100%; color: #666;">➕ Nuevo Insumo</h3>
+                {% endif %}
+
+                <input type="text" name="nombre" placeholder="Nombre del Insumo" required
+                    value="{{ edit_insumo.nombre if edit_insumo else '' }}">
+
+                <select name="categoria" required>
+                    <option value="" disabled {{ 'selected' if not edit_insumo else '' }}>Categoría</option>
+                    <option value="Granos" {{ 'selected' if edit_insumo and edit_insumo.categoria=='Granos' else '' }}>
+                        Granos</option>
+                    <option value="Carnes" {{ 'selected' if edit_insumo and edit_insumo.categoria=='Carnes' else '' }}>
+                        Carnes</option>
+                    <option value="Salsas" {{ 'selected' if edit_insumo and edit_insumo.categoria=='Salsas' else '' }}>
+                        Salsas</option>
+                    <option value="Verduras" {{ 'selected' if edit_insumo and edit_insumo.categoria=='Verduras' else ''
+                        }}>Verduras</option>
+                    <option value="Liquidos" {{ 'selected' if edit_insumo and edit_insumo.categoria=='Liquidos' else ''
+                        }}>Líquidos</option>
+                    <option value="Otros" {{ 'selected' if edit_insumo and edit_insumo.categoria=='Otros' else '' }}>
+                        Otros</option>
+                </select>
+
+                <input type="text" name="unidad_medida" placeholder="Unidad (kg, lt, etc.)" required
+                    value="{{ edit_insumo.unidad_medida if edit_insumo else '' }}">
+
+                <input type="number" step="0.01" name="stock_actual" placeholder="Stock Actual" required
+                    value="{{ edit_insumo.stock_actual if edit_insumo else '' }}">
+
+                <input type="number" step="0.01" name="stock_minimo" placeholder="Stock Mínimo" required
+                    value="{{ edit_insumo.stock_minimo if edit_insumo else '' }}">
+
+                <!-- Botones Inteligentes -->
+                {% if edit_insumo %}
+                <button type="submit" class="btn">💾 Guardar Cambios</button>
+                <a href="{{ url_for('inventario') }}" class="btn btn-secondary">Cancelar</a>
+                {% else %}
+                <button type="submit" class="btn">Agregar Insumo</button>
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- BUSCADOR -->
+        <div class="no-print" style="margin-bottom: 20px; text-align: left;">
+            <form action="{{ url_for('inventario') }}" method="GET" style="display: inline-block;">
+                <input type="text" name="q" placeholder="Buscar por nombre..." value="{{ q if q else '' }}"
+                    style="display: inline-block; width: auto;">
+                <button type="submit" class="btn btn-secondary" style="padding: 10px;">🔍</button>
+                {% if q %}
+                <a href="{{ url_for('inventario') }}" style="margin-left: 10px; color: #666;">Limpiar filtro</a>
+                {% endif %}
+            </form>
+            <button onclick="window.print()" class="btn btn-secondary" style="float: right;">🖨️ Imprimir
+                Reporte</button>
+        </div>
+
+        <!-- TABLA DE INVENTARIO -->
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Unidad</th>
+                    <th>Stock</th>
+                    <th>Mínimo</th>
+                    <th class="no-print">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for insumo in insumos %}
+                <!-- CLASE CONDICIONAL LIMPIA (SIN JINJA EN STYLE) -->
+                <tr class="{{ 'fila-editando' if edit_insumo and edit_insumo.id_insumo == insumo.id_insumo else '' }}">
+                    <td>{{ insumo.id_insumo }}</td>
+                    <td>{{ insumo.nombre }}</td>
+                    <td>{{ insumo.categoria }}</td>
+                    <td>{{ insumo.unidad_medida }}</td>
+                    <td>{{ insumo.stock_actual }}</td>
+                    <td>{{ insumo.stock_minimo }}</td>
+                    <td class="no-print">
+                        <!-- Enviar ID para editar (GET) -->
+                        <a href="{{ url_for('inventario', edit_id=insumo.id_insumo) }}" class="btn btn-edit">📝
+                            Editar</a>
+                        <!-- Eliminar -->
+                        <a href="{{ url_for('delete_insumo', id=insumo.id_insumo) }}" class="btn btn-delete"
+                            onclick="return confirm('¿Eliminar {{ insumo.nombre }} de la base de datos?');">🗑️</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="color: #666; font-style: italic;">No hay insumos registrados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</body>
+
+</html>
